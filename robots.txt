@@ -3,3 +3,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://crisbrain.github.io/sitemap.xml
+Sitemap: https://crisbrain.github.io/institucional/sitemap.xml
