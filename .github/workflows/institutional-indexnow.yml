@@ -1,0 +1,55 @@
+name: Institutional IndexNow submission
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/institutional-indexnow.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit-institutional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate public pages and submit only six institutional URLs
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import urllib.request
+          import urllib.error
+          import xml.etree.ElementTree as ET
+          host = "crisbrain.github.io"
+          base = "https://" + host
+          key = "crisbrain-indexnow-2026-v1"
+          key_url = base + "/" + key + ".txt"
+          urls = [base + "/institucional/" + suffix for suffix in ("", "pt/", "crisparax/", "pt/crisparax/", "crisbrain/", "pt/crisbrain/")]
+          with urllib.request.urlopen(key_url, timeout=15) as response:
+              assert response.status == 200 and response.read().decode().strip() == key, "Public verification key mismatch"
+          with urllib.request.urlopen(base + "/institucional/sitemap.xml", timeout=15) as response:
+              sitemap = ET.fromstring(response.read())
+          found = [item.text for item in sitemap.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+          assert len(found) == 6 and set(found) == set(urls), "Sitemap scope mismatch"
+          for url in urls:
+              with urllib.request.urlopen(url, timeout=15) as response:
+                  assert response.status == 200 and response.geturl() == url, "Page unavailable or redirected"
+                  page = response.read().decode()
+                  assert "Cristiano Cesar Truchym" in page and "CRISPARAX" in page, "Unexpected page content"
+              print("Verified:", url)
+          payload = json.dumps({"host": host, "key": key, "keyLocation": key_url, "urlList": urls}).encode()
+          request = urllib.request.Request("https://api.indexnow.org/indexnow", data=payload, headers={"Content-Type": "application/json; charset=utf-8"}, method="POST")
+          try:
+              with urllib.request.urlopen(request, timeout=25) as response:
+                  print("IndexNow HTTP status:", response.status)
+                  print("Submitted URL count:", len(urls))
+                  print("Response:", response.read().decode(errors="replace"))
+                  assert response.status in (200, 202), "Unexpected status"
+          except urllib.error.HTTPError as error:
+              print("IndexNow HTTP status:", error.code)
+              print(error.read().decode(errors="replace")[:1500])
+              raise
+          PY
