@@ -4,3 +4,4 @@ Allow: /
 
 Sitemap: https://crisbrain.github.io/sitemap.xml
 Sitemap: https://crisbrain.github.io/institucional/sitemap.xml
+Sitemap: https://crisbrain.github.io/sitemap-institucional.xml
