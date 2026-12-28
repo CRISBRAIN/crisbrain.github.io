@@ -5,3 +5,5 @@ Allow: /
 Sitemap: https://crisbrain.github.io/sitemap.xml
 Sitemap: https://crisbrain.github.io/institucional/sitemap.xml
 Sitemap: https://crisbrain.github.io/sitemap-institucional.xml
+Sitemap: https://crisbrain.github.io/sitemap-campaigns.xml
+Sitemap: https://crisbrain.github.io/sitemap-paginas.txt
